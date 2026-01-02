@@ -1,0 +1,1339 @@
+
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Glow - Homework Helper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap');
+    
+    .font-fancy {
+      font-family: 'Great Vibes', cursive;
+    }
+    
+    .font-main {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #FFF8E7 0%, #FFC0CB 50%, #FFD700 100%);
+    }
+    
+    .card-glow {
+      box-shadow: 0 8px 32px rgba(255, 215, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    .card-glow:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 48px rgba(255, 215, 0, 0.3);
+    }
+    
+    .btn-shimmer {
+      background: linear-gradient(45deg, #FFD700, #FFC0CB, #FFD700);
+      background-size: 200% 200%;
+      animation: shimmer 3s ease infinite;
+    }
+    
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .timer-ring {
+      stroke-dasharray: 565.48;
+      stroke-dashoffset: 0;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset 1s linear;
+    }
+    
+    .sparkle {
+      animation: sparkle 2s ease-in-out infinite;
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+    
+    .modal-backdrop {
+      background: rgba(75, 0, 130, 0.7);
+      backdrop-filter: blur(8px);
+    }
+    
+    .celebration {
+      animation: celebrate 0.6s ease-out;
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(0.8); opacity: 0; }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .study-buddy {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .magazine-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 192, 203, 0.1));
+      border-left: 4px solid;
+    }
+
+    .tip-number {
+      background: linear-gradient(135deg, #FFD700, #FFC0CB);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full font-main gradient-bg">
+  <div id="app" class="h-full w-full overflow-auto"><!-- Dashboard View -->
+   <div id="dashboard-view" class="min-h-full p-4 md:p-6"><!-- Top Bar -->
+    <div class="bg-white/90 backdrop-blur rounded-2xl p-4 mb-6 card-glow">
+     <div class="flex items-center justify-between flex-wrap gap-4">
+      <h1 id="app-title" class="text-3xl md:text-5xl font-fancy text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-yellow-500">✨Study Glow✨</h1>
+      <div class="flex items-center gap-4">
+       <div class="text-right">
+        <div id="current-time" class="text-lg font-semibold text-purple-700"></div>
+        <div id="current-date" class="text-sm text-pink-600"></div>
+       </div>
+       <div class="w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-pink-500 flex items-center justify-center text-2xl">
+        👑
+       </div>
+      </div>
+     </div>
+    </div><!-- Stats Panel -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+     <div class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow text-center">
+      <div class="text-3xl mb-2">
+       ✅
+      </div>
+      <div id="completed-today" class="text-2xl font-bold text-purple-700">
+       0
+      </div>
+      <div class="text-sm text-gray-600">
+       Completed Today
+      </div>
+     </div>
+     <div class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow text-center">
+      <div class="text-3xl mb-2">
+       🔥
+      </div>
+      <div id="streak-count" class="text-2xl font-bold text-pink-600">
+       0
+      </div>
+      <div class="text-sm text-gray-600">
+       Day Streak
+      </div>
+     </div>
+     <div class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow text-center">
+      <div class="text-3xl mb-2">
+       ⏰
+      </div>
+      <div id="time-studied" class="text-2xl font-bold text-yellow-600">
+       0h 0m
+      </div>
+      <div class="text-sm text-gray-600">
+       Time Studied
+      </div>
+     </div>
+    </div><!-- Quick Links -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6"><button onclick="showTimer()" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform">
+      <div class="text-3xl mb-2">
+       🔔
+      </div>
+      <div class="text-sm font-semibold text-purple-700">
+       Timer
+      </div></button> <button onclick="showAddTask()" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform">
+      <div class="text-3xl mb-2">
+       ✏️
+      </div>
+      <div class="text-sm font-semibold text-pink-600">
+       Add Task
+      </div></button> <button onclick="showQuiz()" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform">
+      <div class="text-3xl mb-2">
+       🎯
+      </div>
+      <div class="text-sm font-semibold text-yellow-600">
+       Quiz Maker
+      </div></button> <button onclick="toggleStudyBuddy()" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform">
+      <div class="text-3xl mb-2">
+       💖
+      </div>
+      <div class="text-sm font-semibold text-purple-600">
+       Study Buddy
+      </div></button> <button onclick="showMagazine()" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform">
+      <div class="text-3xl mb-2">
+       📖
+      </div>
+      <div class="text-sm font-semibold text-pink-500">
+       Girl Tips
+      </div></button>
+    </div><!-- Tasks Section -->
+    <div class="bg-white/90 backdrop-blur rounded-2xl p-6 card-glow mb-6">
+     <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-purple-700">Today's Tasks</h2><button onclick="showAddTask()" class="btn-shimmer text-white px-6 py-2 rounded-full font-semibold hover:scale-105 transition-transform"> ✨ Add Task </button>
+     </div>
+     <div id="tasks-container" class="space-y-3"><!-- Tasks will be rendered here -->
+     </div>
+     <div id="empty-state" class="text-center py-12 text-gray-400">
+      <div class="text-6xl mb-4">
+       📚
+      </div>
+      <p class="text-lg">No tasks yet! Add your first task to get started 💫</p>
+     </div>
+    </div>
+   </div><!-- Magazine/Tips View -->
+   <div id="magazine-view" class="hidden min-h-full p-4 md:p-6"><button onclick="showDashboard()" class="bg-white/90 backdrop-blur rounded-full px-6 py-2 mb-6 card-glow hover:scale-105 transition-transform"> ← Back </button>
+    <div class="max-w-4xl mx-auto"><!-- Magazine Header -->
+     <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-yellow-400 rounded-2xl p-8 mb-6 text-center card-glow">
+      <h1 class="text-4xl md:text-6xl font-fancy text-white mb-2">Glow Girl Magazine</h1>
+      <p class="text-white text-lg">Your ultimate guide to thriving, not just surviving! 👑✨</p>
+     </div><!-- Magazine Navigation -->
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"><button onclick="showMagazineSection('homework')" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform text-center">
+       <div class="text-4xl mb-2">
+        📚
+       </div>
+       <div class="text-sm font-semibold text-purple-700">
+        Homework Hacks
+       </div></button> <button onclick="showMagazineSection('breaks')" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform text-center">
+       <div class="text-4xl mb-2">
+        🌸
+       </div>
+       <div class="text-sm font-semibold text-pink-600">
+        Break Time Bliss
+       </div></button> <button onclick="showMagazineSection('survival')" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform text-center">
+       <div class="text-4xl mb-2">
+        💪
+       </div>
+       <div class="text-sm font-semibold text-yellow-600">
+        School Survival
+       </div></button> <button onclick="showMagazineSection('girllife')" class="bg-white/90 backdrop-blur rounded-xl p-4 card-glow hover:scale-105 transition-transform text-center">
+       <div class="text-4xl mb-2">
+        💄
+       </div>
+       <div class="text-sm font-semibold text-pink-500">
+        Girl Life &amp; Beauty
+       </div></button>
+     </div><!-- Magazine Content Sections -->
+     <div id="magazine-content"><!-- Content will be dynamically loaded here -->
+     </div>
+    </div>
+   </div><!-- Timer View -->
+   <div id="timer-view" class="hidden min-h-full p-4 md:p-6"><button onclick="showDashboard()" class="bg-white/90 backdrop-blur rounded-full px-6 py-2 mb-6 card-glow hover:scale-105 transition-transform"> ← Back </button>
+    <div class="max-w-2xl mx-auto">
+     <div class="bg-white/90 backdrop-blur rounded-2xl p-8 card-glow text-center">
+      <h2 class="text-3xl font-fancy text-purple-700 mb-8">Study Timer 🔔</h2><!-- Timer Display -->
+      <div class="relative w-64 h-64 mx-auto mb-8">
+       <svg class="w-full h-full"><circle cx="128" cy="128" r="90" fill="none" stroke="#FFC0CB" stroke-width="12" opacity="0.3" /> <circle id="timer-progress" class="timer-ring" cx="128" cy="128" r="90" fill="none" stroke="#FFD700" stroke-width="12" />
+       </svg>
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div id="timer-display" class="text-5xl font-bold text-purple-700">
+         25:00
+        </div>
+       </div>
+      </div><!-- Timer Controls -->
+      <div class="flex justify-center gap-4 mb-8"><button id="start-btn" onclick="startTimer()" class="bg-gradient-to-r from-purple-600 to-pink-500 text-white px-8 py-3 rounded-full font-semibold hover:scale-105 transition-transform"> ▶ Start </button> <button id="pause-btn" onclick="pauseTimer()" class="hidden bg-gradient-to-r from-pink-500 to-yellow-400 text-white px-8 py-3 rounded-full font-semibold hover:scale-105 transition-transform"> ⏸ Pause </button> <button onclick="resetTimer()" class="bg-gray-400 text-white px-8 py-3 rounded-full font-semibold hover:scale-105 transition-transform"> 🔄 Reset </button>
+      </div><!-- Timer Settings -->
+      <div class="grid grid-cols-2 gap-4">
+       <div class="text-left"><label class="block text-sm font-semibold text-purple-700 mb-2">Focus Time (min)</label> <input type="number" id="focus-time" value="25" min="1" max="60" class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none">
+       </div>
+       <div class="text-left"><label class="block text-sm font-semibold text-purple-700 mb-2">Break Time (min)</label> <input type="number" id="break-time" value="5" min="1" max="30" class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none">
+       </div>
+      </div>
+     </div><!-- Break Message -->
+     <div id="break-message" class="hidden bg-gradient-to-r from-pink-400 to-purple-500 text-white rounded-2xl p-8 mt-6 text-center card-glow">
+      <div class="text-6xl mb-4 sparkle">
+       ✨
+      </div>
+      <h3 class="text-2xl font-fancy mb-2">Break Time, Queen! 👑</h3>
+      <p id="motivational-quote" class="text-lg">Slay your homework, queen 💖</p>
+     </div>
+    </div>
+   </div><!-- Quiz Maker View -->
+   <div id="quiz-view" class="hidden min-h-full p-4 md:p-6"><button onclick="showDashboard()" class="bg-white/90 backdrop-blur rounded-full px-6 py-2 mb-6 card-glow hover:scale-105 transition-transform"> ← Back </button>
+    <div class="max-w-2xl mx-auto">
+     <div class="bg-white/90 backdrop-blur rounded-2xl p-8 card-glow">
+      <h2 class="text-3xl font-fancy text-purple-700 mb-6 text-center">Quiz Maker 🎯</h2>
+      <div id="quiz-create" class="space-y-4">
+       <div><label class="block text-sm font-semibold text-purple-700 mb-2">Quiz Title</label> <input type="text" id="quiz-title" placeholder="e.g., Math Chapter 5 Quiz" class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none">
+       </div>
+       <div id="questions-container" class="space-y-4"><!-- Questions will be added here -->
+       </div><button onclick="addQuestion()" class="w-full bg-gradient-to-r from-pink-400 to-purple-500 text-white px-6 py-3 rounded-lg font-semibold hover:scale-105 transition-transform"> + Add Question </button> <button onclick="startQuiz()" class="w-full btn-shimmer text-white px-6 py-3 rounded-lg font-semibold hover:scale-105 transition-transform"> ✨ Start Quiz </button>
+      </div>
+      <div id="quiz-take" class="hidden">
+       <div id="quiz-questions"></div><button onclick="submitQuiz()" class="w-full btn-shimmer text-white px-6 py-3 rounded-lg font-semibold hover:scale-105 transition-transform mt-4"> Submit Quiz </button>
+      </div>
+      <div id="quiz-results" class="hidden text-center">
+       <div class="text-6xl mb-4 celebration">
+        🎉
+       </div>
+       <h3 class="text-2xl font-bold text-purple-700 mb-2">Quiz Complete!</h3>
+       <div id="quiz-score" class="text-4xl font-bold text-yellow-600 mb-4"></div><button onclick="resetQuiz()" class="btn-shimmer text-white px-6 py-3 rounded-lg font-semibold hover:scale-105 transition-transform"> Create New Quiz </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Study Buddy -->
+   <div id="study-buddy" class="hidden fixed bottom-6 right-6 bg-white/95 backdrop-blur rounded-2xl p-6 card-glow max-w-sm study-buddy z-50"><button onclick="toggleStudyBuddy()" class="absolute top-2 right-2 text-gray-400 hover:text-gray-600 text-xl">×</button>
+    <div class="text-center mb-4">
+     <div class="text-6xl mb-3 sparkle">
+      🌟
+     </div>
+     <h3 id="study-partner-name" class="text-xl font-bold text-purple-700 mb-2">Glow Buddy</h3>
+     <p id="buddy-message" class="text-sm text-gray-600">Hey queen! Ready to crush those tasks? 💪✨</p>
+    </div><!-- Chat with AI -->
+    <div class="border-t border-pink-200 pt-4">
+     <div id="ai-chat-history" class="space-y-2 mb-3 max-h-48 overflow-y-auto"><!-- Chat messages appear here -->
+     </div>
+     <div class="flex gap-2"><input type="text" id="ai-chat-input" placeholder="Ask me anything! 💖" class="flex-1 px-3 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none text-sm" onkeypress="if(event.key==='Enter') sendAIMessage()"> <button onclick="sendAIMessage()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg hover:scale-105 transition-transform"> 💬 </button>
+     </div>
+    </div>
+   </div><!-- Add/Edit Task Modal -->
+   <div id="task-modal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center p-4 z-50">
+    <div class="bg-gradient-to-br from-pink-100 to-yellow-100 rounded-2xl p-8 max-w-md w-full card-glow">
+     <h3 class="text-2xl font-fancy text-purple-700 mb-6 text-center">Add New Task ✨</h3>
+     <form id="task-form" class="space-y-4" onsubmit="saveTask(event)">
+      <div><label class="block text-sm font-semibold text-purple-700 mb-2">Task Name</label> <input type="text" id="task-title" required class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none" placeholder="e.g., Math homework">
+      </div>
+      <div><label class="block text-sm font-semibold text-purple-700 mb-2">Subject</label> <select id="task-subject" class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none"> <option value="📚 Math">📚 Math</option> <option value="🔬 Science">🔬 Science</option> <option value="📝 English">📝 English</option> <option value="🌍 History">🌍 History</option> <option value="🎨 Art">🎨 Art</option> <option value="💻 Computer">💻 Computer</option> <option value="🎵 Music">🎵 Music</option> <option value="⚽ PE">⚽ PE</option> <option value="🗣️ Language">🗣️ Language</option> </select>
+      </div>
+      <div><label class="block text-sm font-semibold text-purple-700 mb-2">Due Date</label> <input type="date" id="task-due-date" required class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none">
+      </div>
+      <div><label class="block text-sm font-semibold text-purple-700 mb-2">Priority</label> <select id="task-priority" class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none"> <option value="gold">🌟 Gold (Urgent)</option> <option value="pink" selected>💖 Pink (Medium)</option> <option value="silver">✨ Silver (Low)</option> </select>
+      </div>
+      <div><label class="block text-sm font-semibold text-purple-700 mb-2">Notes (Optional)</label> <textarea id="task-notes" rows="3" class="w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none" placeholder="Add any extra notes..."></textarea>
+      </div>
+      <div class="flex gap-3"><button type="submit" id="save-task-btn" class="flex-1 btn-shimmer text-white px-6 py-3 rounded-lg font-semibold hover:scale-105 transition-transform"> Save Task </button> <button type="button" onclick="closeTaskModal()" class="flex-1 bg-gray-400 text-white px-6 py-3 rounded-lg font-semibold hover:scale-105 transition-transform"> Cancel </button>
+      </div>
+     </form>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      app_title: '✨Study Glow✨',
+      motivational_quote: 'Slay your homework, queen 💖',
+      study_partner_name: 'Glow Buddy',
+      background_color: '#FFF8E7',
+      surface_color: '#FFFFFF',
+      text_color: '#4B0082',
+      primary_action_color: '#FFD700',
+      secondary_action_color: '#FFC0CB',
+      font_family: 'Poppins',
+      font_size: 16
+    };
+
+    // State
+    let tasks = [];
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;
+    let timerRunning = false;
+    let isBreak = false;
+    let totalStudyTime = 0;
+    let streak = 0;
+    let quizQuestions = [];
+    let currentEditingTask = null;
+
+    // Magazine Content Data
+    const magazineContent = {
+      homework: {
+        title: "Homework Hacks That Actually Work 📚",
+        icon: "📚",
+        color: "from-purple-400 to-pink-400",
+        tips: [
+          {
+            title: "The 2-Minute Rule",
+            content: "If a homework task takes less than 2 minutes, do it RIGHT NOW! Don't add it to your list, just get it done. This prevents tiny tasks from piling up and making you feel overwhelmed. Plus, instant wins = instant confidence boost! 💪✨"
+          },
+          {
+            title: "Pomodoro Princess Method",
+            content: "Work for 25 minutes, break for 5. After 4 rounds, take a 15-30 minute break. Why? Your brain can only focus intensely for so long! This method keeps you fresh, prevents burnout, and makes even the hardest subjects feel manageable. Use our timer feature! 🔔👑"
+          },
+          {
+            title: "Aesthetic Notes = Better Grades",
+            content: "Real talk: cute notes aren't just for Instagram! Color-coding, highlighting, and making your notes visually appealing actually helps your brain organize and remember information. Use different colors for different concepts, add cute headers, and make studying something you WANT to look at! 🎨💖"
+          },
+          {
+            title: "The Feynman Technique",
+            content: "Explain the concept like you're teaching a 5-year-old. If you can't? That's EXACTLY where you need to study more! This technique forces you to truly understand, not just memorize. Try teaching your stuffed animal or record yourself explaining it! 🧸📱"
+          },
+          {
+            title: "Playlist Power",
+            content: "Create different playlists for different moods! Lo-fi for deep focus, upbeat for motivation, calm for anxiety. Your brain associates music with tasks, so pick wisely! Pro tip: No lyrics for reading/writing tasks - they're distracting! 🎵✨"
+          },
+          {
+            title: "The Hardest Thing First",
+            content: "Do your most challenging homework when your brain is freshest - usually morning or right after school! Save easy tasks for when you're tired. You'll feel SO accomplished and the rest of the day is smooth sailing! 🌅💪"
+          },
+          {
+            title: "Study Space Glow-Up",
+            content: "Your environment affects your productivity! Clean desk, good lighting, comfy chair, everything you need within reach. Make it cute with plants, fairy lights, or motivational quotes. You deserve a space that makes you WANT to study! 🌟🪴"
+          },
+          {
+            title: "Phone Jail Time",
+            content: "Be honest - your phone is your biggest distraction! Put it in another room, use app blockers, or have a friend hold it. You'll finish homework SO much faster and with better quality. Your notifications will survive without you! 📵👑"
+          }
+        ]
+      },
+      breaks: {
+        title: "Break Time Bliss: Recharge Like a Queen 🌸",
+        icon: "🌸",
+        color: "from-pink-400 to-yellow-400",
+        tips: [
+          {
+            title: "The 5-5-5 Break Rule",
+            content: "Every 5 minutes of break: Do 5 stretches and take 5 deep breaths! This gets blood flowing, oxygen to your brain, and prevents that stiff, tired feeling. Your body AND mind will thank you! Stand up, reach for the sky, touch your toes! 🧘‍♀️✨"
+          },
+          {
+            title: "Snack Smart, Study Smarter",
+            content: "Break time snacks should energize, not crash you! Try: Apple slices with peanut butter, trail mix, Greek yogurt, dark chocolate (hello, antioxidants!), or berries. Avoid sugar bombs - they'll make you sleepy! Your brain is 60% fat, so healthy fats = happy brain! 🍎🥜"
+          },
+          {
+            title: "The Power Nap (But Make It Strategic)",
+            content: "10-20 minute naps = energy boost! 30+ minutes = groggy mess! Set an alarm, find a comfy spot, close your eyes. Even if you don't sleep, resting your eyes helps SO much! Just don't do this during actual homework time, bestie! 😴✨"
+          },
+          {
+            title: "Dance Break Energy",
+            content: "Put on your favorite hype song and MOVE YOUR BODY! Dance like nobody's watching (because they're not!). This floods your brain with endorphins, shakes off stress, and makes you feel ALIVE! Two songs max, then back to work! 💃🎶"
+          },
+          {
+            title: "The Fresh Air Fix",
+            content: "Step outside for 5-10 minutes! Fresh air, sunlight (hello, Vitamin D!), and a change of scenery reset your brain. Walk around, look at nature, feel the breeze. Bonus: Your eyes need a break from screens! 🌳☀️"
+          },
+          {
+            title: "Hydration Station",
+            content: "Your brain is 75% water! During breaks, drink water (not energy drinks!). Add lemon, cucumber, or berries to make it fancy! Dehydration = headaches, tiredness, and poor focus. Keep that water bottle filled, queen! 💧👑"
+          },
+          {
+            title: "Creative Breaks Are Valid",
+            content: "Doodle, color, journal, play an instrument for a few minutes! Creative activities use different parts of your brain, giving the study-parts a rest. It's not procrastination if it's intentional and timed! 🎨📝"
+          },
+          {
+            title: "Social Battery Recharge",
+            content: "Quick text to your bestie, pet your dog, hug your parent! Human (and animal!) connection reduces stress hormones. But set a timer - social media scrolling is NOT the same as real connection! 💕🐾"
+          },
+          {
+            title: "No-Screen Break Challenge",
+            content: "At least ONE break per study session should be screen-free! Your eyes are TIRED! Try: Stretching, making tea, organizing your desk, or literally just staring at the wall. Your brain needs actual rest, not different stimulation! 👀🚫"
+          }
+        ]
+      },
+      survival: {
+        title: "School Term Survival Guide: Thrive, Don't Just Survive 💪",
+        icon: "💪",
+        color: "from-yellow-400 to-purple-400",
+        tips: [
+          {
+            title: "The Sunday Reset Ritual",
+            content: "Every Sunday evening: Plan your week, prep outfits, organize your backpack, meal prep snacks, review your calendar. Starting Monday prepared = less stress all week! Make it fun with music and cute planners! Sunday you is helping future you! 📅✨"
+          },
+          {
+            title: "Sleep is NOT Optional",
+            content: "Real talk: All-nighters DESTROY your brain! 7-9 hours of sleep is when your brain processes everything you learned! Go to bed and wake up at the same time every day. Your grades, skin, mood, and energy will literally glow up! 😴💤"
+          },
+          {
+            title: "The Crying-in-the-Bathroom Prevention Plan",
+            content: "Feeling overwhelmed? STOP and do this: 1) List everything stressing you 2) Sort by what you can control vs can't 3) Pick ONE thing to tackle 4) Ask for help if needed! You don't have to be perfect. You just have to try. And breathe, bestie! 🫂💕"
+          },
+          {
+            title: "Friendship Reality Check",
+            content: "Quality over quantity! You need friends who support your goals, not distract from them. It's okay to say 'I need to study tonight' to hangout requests! Real friends get it. Also: Study groups with the right people = fun AND productive! 👯‍♀️📚"
+          },
+          {
+            title: "Teacher Relationships Matter",
+            content: "Teachers are humans too! Participate in class (even if you're scared), ask questions, show you care. When you need help or an extension, they'll remember you're trying! Plus, learning is way more fun when you like your teacher! 👩‍🏫💖"
+          },
+          {
+            title: "The Comparison Trap Escape",
+            content: "Someone else's perfect Instagram doesn't show their struggles! Focus on YOUR progress, not someone else's highlight reel. You're on your own timeline, queen! Celebrate your wins, no matter how small! Your journey is YOURS! 👑✨"
+          },
+          {
+            title: "Mental Health Days Are Real",
+            content: "If you're genuinely overwhelmed, burnt out, or anxious, ONE mental health day can prevent a total breakdown! Rest, recharge, then come back stronger! But be honest with yourself - is it self-care or avoidance? There's a difference! 🧠💕"
+          },
+          {
+            title: "The 'Good Enough' Permission Slip",
+            content: "Perfectionism will DESTROY you! Sometimes a B+ when you're overwhelmed is better than burning out for an A+. Do your best with what you have - time, energy, resources. Progress over perfection, always! You're doing amazing! 🌟📝"
+          },
+          {
+            title: "Extracurriculars: Choose Wisely",
+            content: "You can't do everything! Pick 2-3 activities you LOVE, not what looks good. Overcommitting = burnout, stress, and no time for homework OR fun! It's okay to quit things that don't serve you anymore! Your time is valuable! ⏰💖"
+          },
+          {
+            title: "Talk to Someone (For Real)",
+            content: "Struggling? Tell a parent, counselor, trusted teacher, or therapist! They can't help if they don't know! Mental health matters just as much as physical health! You're not bothering anyone - you're being brave and smart! 💬🫶"
+          }
+        ]
+      },
+      girllife: {
+        title: "Girl Life & Beauty: Confidence Comes First 💄",
+        icon: "💄",
+        color: "from-pink-400 to-purple-400",
+        tips: [
+          {
+            title: "5-Minute Makeup That Slays",
+            content: "Rushed mornings? This routine takes 5 minutes: 1) Moisturizer with SPF (ALWAYS!) 2) Concealer on spots/under eyes 3) Mascara 4) Lip balm or tinted gloss 5) Quick brush of brows! Done! You look put-together and glowing! Add blush if you have time! 💄✨"
+          },
+          {
+            title: "Skincare: The Real Glow-Up",
+            content: "Makeup is fun but skincare is FOREVER! Basic routine: Morning (cleanser, moisturizer, SPF), Night (cleanser, treatment for acne/concerns, moisturizer). Change your pillowcase weekly! Drink water! Sleep! Your skin = your makeup canvas! 🧴💧"
+          },
+          {
+            title: "Hair Care That Actually Works",
+            content: "Healthy hair > complicated styles! Wash 2-3x per week (not every day!), use heat protectant ALWAYS, deep condition weekly, silk pillowcase or bonnet for sleep! Embrace your natural texture - working with it is easier than fighting it! 💇‍♀️✨"
+          },
+          {
+            title: "Period Prep Like a Pro",
+            content: "Keep an emergency kit: Pads/tampons, pain reliever, chocolate, heating pad, comfy clothes, stain remover! Track your cycle so you're prepared! It's okay to take it easy during your period - your body is literally doing SO much work! 🩸💕"
+          },
+          {
+            title: "Fashion on a Budget",
+            content: "Thrift stores, clothing swaps with friends, classic basics that mix and match! You don't need a huge closet - you need pieces you love and feel confident in! Find YOUR style, not what Instagram says is trendy! 👗✨"
+          },
+          {
+            title: "Body Confidence Truth Bomb",
+            content: "Your body is literally keeping you alive right now! It carries you through school, lets you hug friends, creates art, plays sports! Bodies change - that's NORMAL! Wear what makes YOU feel good! Delete accounts that make you feel bad about yourself! 💪💖"
+          },
+          {
+            title: "The Posture Power Move",
+            content: "Stand tall, shoulders back! Good posture = instant confidence boost AND prevents back pain from hunching over books! Plus you look more confident even if you don't feel it yet! Fake it till you become it, queen! 👑✨"
+          },
+          {
+            title: "Social Media Boundaries",
+            content: "Set time limits! Curate your feed - follow accounts that inspire and educate, unfollow what makes you feel bad! Remember: Everyone posts their highlight reel! Your messy reality is more real than their filtered perfection! 📱💕"
+          },
+          {
+            title: "Self-Care Isn't Selfish",
+            content: "Taking time for yourself - face masks, bubble baths, reading for fun, doing your nails - isn't selfish! It's necessary! You can't pour from an empty cup! Schedule self-care like you schedule homework! You MATTER! 🛁✨"
+          },
+          {
+            title: "Confidence Is a Practice",
+            content: "Nobody wakes up 100% confident! It's something you build! Practice: Positive self-talk, celebrating small wins, trying new things even when scared, surrounding yourself with supportive people! You're becoming more confident every single day! 👑💪"
+          },
+          {
+            title: "Nutrition: Fuel Your Glow",
+            content: "What you eat affects EVERYTHING - energy, mood, skin, focus! Eat the rainbow (colorful fruits/veggies), protein with every meal, healthy fats, whole grains! Also: It's okay to enjoy treats! Balance, not restriction! Food is fuel AND joy! 🥗🍕"
+          },
+          {
+            title: "The Comparison Detox",
+            content: "Someone will always have clearer skin, better grades, more followers. SO WHAT? They're not you! You have unique gifts, talents, and a journey that's yours alone! Focus on being better than yesterday's you! That's the only comparison that matters! 💖✨"
+          }
+        ]
+      }
+    };
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        tasks = data;
+        renderTasks();
+        updateStats();
+      }
+    };
+
+    // Element SDK Implementation
+    async function onConfigChange(config) {
+      const appTitle = config.app_title || defaultConfig.app_title;
+      const quote = config.motivational_quote || defaultConfig.motivational_quote;
+      const buddyName = config.study_partner_name || defaultConfig.study_partner_name;
+      
+      document.getElementById('app-title').textContent = appTitle;
+      document.getElementById('motivational-quote').textContent = quote;
+      document.getElementById('study-partner-name').textContent = buddyName;
+      
+      // Update colors
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+      
+      document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${secondaryColor} 50%, ${primaryColor} 100%)`;
+      
+      // Update font
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      document.body.style.fontFamily = `${fontFamily}, sans-serif`;
+      document.body.style.fontSize = `${fontSize}px`;
+    }
+
+    // Initialize SDKs
+    async function init() {
+      const dataResult = await window.dataSdk.init(dataHandler);
+      if (!dataResult.isOk) {
+        console.error('Failed to initialize data SDK');
+      }
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
+                set: (value) => {
+                  config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  config.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  config.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['app_title', config.app_title || defaultConfig.app_title],
+            ['motivational_quote', config.motivational_quote || defaultConfig.motivational_quote],
+            ['study_partner_name', config.study_partner_name || defaultConfig.study_partner_name]
+          ])
+        });
+      }
+      
+      updateDateTime();
+      setInterval(updateDateTime, 1000);
+      updateStats();
+    }
+
+    // Update Date and Time
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    }
+
+    // Magazine Functions
+    function showMagazine() {
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('timer-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('magazine-view').classList.remove('hidden');
+      
+      // Show all sections by default
+      showAllMagazineSections();
+    }
+
+    function showAllMagazineSections() {
+      const container = document.getElementById('magazine-content');
+      container.innerHTML = Object.values(magazineContent).map(section => createMagazineSection(section)).join('');
+    }
+
+    function showMagazineSection(sectionKey) {
+      const section = magazineContent[sectionKey];
+      const container = document.getElementById('magazine-content');
+      container.innerHTML = `
+        <button onclick="showAllMagazineSections()" class="mb-4 bg-white/90 backdrop-blur rounded-full px-6 py-2 card-glow hover:scale-105 transition-transform">
+          ← View All Sections
+        </button>
+        ${createMagazineSection(section)}
+      `;
+    }
+
+    function createMagazineSection(section) {
+      return `
+        <div class="bg-white/90 backdrop-blur rounded-2xl p-6 md:p-8 mb-6 card-glow">
+          <div class="text-center mb-8">
+            <div class="text-6xl mb-4">${section.icon}</div>
+            <h2 class="text-3xl md:text-4xl font-fancy text-transparent bg-clip-text bg-gradient-to-r ${section.color} mb-2">
+              ${section.title}
+            </h2>
+          </div>
+          
+          <div class="space-y-6">
+            ${section.tips.map((tip, index) => `
+              <div class="magazine-card p-6 rounded-xl border-pink-400">
+                <div class="flex items-start gap-4">
+                  <div class="flex-shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">${index + 1}</span>
+                  </div>
+                  <div class="flex-1">
+                    <h3 class="text-xl font-bold text-purple-700 mb-3">${tip.title}</h3>
+                    <p class="text-gray-700 leading-relaxed">${tip.content}</p>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Tasks
+    function renderTasks() {
+      const container = document.getElementById('tasks-container');
+      const emptyState = document.getElementById('empty-state');
+      
+      if (tasks.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      
+      const sortedTasks = [...tasks].sort((a, b) => {
+        const priorityOrder = { gold: 0, pink: 1, silver: 2 };
+        return priorityOrder[a.priority] - priorityOrder[b.priority];
+      });
+      
+      container.innerHTML = sortedTasks.map(task => {
+        const priorityColors = {
+          gold: 'from-yellow-400 to-yellow-600',
+          pink: 'from-pink-400 to-pink-600',
+          silver: 'from-gray-300 to-gray-500'
+        };
+        
+        const dueDate = new Date(task.dueDate);
+        const isOverdue = dueDate < new Date() && !task.completed;
+        
+        return `
+          <div class="bg-gradient-to-r ${priorityColors[task.priority]} p-0.5 rounded-xl ${task.completed ? 'opacity-60' : ''}">
+            <div class="bg-white rounded-xl p-4">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask('${task.id}')" class="mt-1 w-5 h-5 cursor-pointer">
+                <div class="flex-1">
+                  <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-semibold text-lg ${task.completed ? 'line-through text-gray-400' : 'text-purple-700'}">${task.title}</h3>
+                    <button onclick="deleteTaskPrompt('${task.id}')" class="text-red-400 hover:text-red-600 text-xl">×</button>
+                  </div>
+                  <div class="flex items-center gap-4 text-sm text-gray-600 mb-2">
+                    <span>${task.subject}</span>
+                    <span class="${isOverdue ? 'text-red-500 font-semibold' : ''}">${dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  </div>
+                  ${task.notes ? `<p class="text-sm text-gray-500 mt-2">${task.notes}</p>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Update Stats
+    function updateStats() {
+      const today = new Date().toDateString();
+      const completedToday = tasks.filter(t => t.completed && new Date(t.createdAt).toDateString() === today).length;
+      
+      document.getElementById('completed-today').textContent = completedToday;
+      document.getElementById('streak-count').textContent = streak;
+      
+      const hours = Math.floor(totalStudyTime / 3600);
+      const minutes = Math.floor((totalStudyTime % 3600) / 60);
+      document.getElementById('time-studied').textContent = `${hours}h ${minutes}m`;
+    }
+
+    // Task Modal Functions
+    function showAddTask() {
+      currentEditingTask = null;
+      document.getElementById('task-form').reset();
+      document.getElementById('task-modal').classList.remove('hidden');
+      
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('task-due-date').value = today;
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+    }
+
+    async function saveTask(event) {
+      event.preventDefault();
+      
+      const saveBtn = document.getElementById('save-task-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+      
+      const newTask = {
+        id: Date.now().toString(),
+        title: document.getElementById('task-title').value,
+        subject: document.getElementById('task-subject').value,
+        dueDate: document.getElementById('task-due-date').value,
+        priority: document.getElementById('task-priority').value,
+        notes: document.getElementById('task-notes').value,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+      
+      const result = await window.dataSdk.create(newTask);
+      
+      if (result.isOk) {
+        closeTaskModal();
+        showBuddyMessage('Task added! You\'re doing amazing! 💖✨');
+      } else {
+        showBuddyMessage('Oops! Couldn\'t save task. Try again? 😊');
+      }
+      
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Task';
+    }
+
+    async function toggleTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.completed = !task.completed;
+        const result = await window.dataSdk.update(task);
+        
+        if (result.isOk && task.completed) {
+          showCelebration();
+          streak++;
+          updateStats();
+        }
+      }
+    }
+
+    function deleteTaskPrompt(id) {
+      const taskCard = event.target.closest('.bg-gradient-to-r');
+      const originalContent = taskCard.innerHTML;
+      
+      taskCard.innerHTML = `
+        <div class="bg-white rounded-xl p-4 text-center">
+          <p class="text-purple-700 font-semibold mb-3">Delete this task?</p>
+          <div class="flex gap-2 justify-center">
+            <button onclick="confirmDelete('${id}')" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Delete</button>
+            <button onclick="cancelDelete(this, \`${originalContent.replace(/`/g, '\\`')}\`)" class="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500">Cancel</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function confirmDelete(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        const result = await window.dataSdk.delete(task);
+        if (!result.isOk) {
+          showBuddyMessage('Couldn\'t delete task. Try again? 😊');
+        }
+      }
+    }
+
+    function cancelDelete(btn, originalContent) {
+      btn.closest('.bg-gradient-to-r').innerHTML = originalContent;
+    }
+
+    // Timer Functions
+    function showTimer() {
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('timer-view').classList.remove('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('magazine-view').classList.add('hidden');
+    }
+
+    function showDashboard() {
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      document.getElementById('timer-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('magazine-view').classList.add('hidden');
+    }
+
+    function startTimer() {
+      if (!timerRunning) {
+        timerRunning = true;
+        document.getElementById('start-btn').classList.add('hidden');
+        document.getElementById('pause-btn').classList.remove('hidden');
+        
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerDisplay();
+          
+          if (timerSeconds <= 0) {
+            pauseTimer();
+            if (!isBreak) {
+              totalStudyTime += parseInt(document.getElementById('focus-time').value) * 60;
+              updateStats();
+              showBreakMessage();
+              timerSeconds = parseInt(document.getElementById('break-time').value) * 60;
+              isBreak = true;
+            } else {
+              hideBreakMessage();
+              timerSeconds = parseInt(document.getElementById('focus-time').value) * 60;
+              isBreak = false;
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('start-btn').classList.remove('hidden');
+      document.getElementById('pause-btn').classList.add('hidden');
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      isBreak = false;
+      timerSeconds = parseInt(document.getElementById('focus-time').value) * 60;
+      updateTimerDisplay();
+      hideBreakMessage();
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timerSeconds / 60);
+      const seconds = timerSeconds % 60;
+      document.getElementById('timer-display').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      const totalSeconds = isBreak ? parseInt(document.getElementById('break-time').value) * 60 : parseInt(document.getElementById('focus-time').value) * 60;
+      const progress = ((totalSeconds - timerSeconds) / totalSeconds) * 565.48;
+      document.getElementById('timer-progress').style.strokeDashoffset = progress;
+    }
+
+    function showBreakMessage() {
+      document.getElementById('break-message').classList.remove('hidden');
+      showBuddyMessage('Break time! You earned it, queen! 👑✨');
+    }
+
+    function hideBreakMessage() {
+      document.getElementById('break-message').classList.add('hidden');
+    }
+
+    // Quiz Functions
+    function showQuiz() {
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('timer-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+      document.getElementById('magazine-view').classList.add('hidden');
+      resetQuiz();
+    }
+
+    function addQuestion() {
+      const container = document.getElementById('questions-container');
+      const index = container.children.length;
+      
+      const questionDiv = document.createElement('div');
+      questionDiv.className = 'bg-pink-50 p-4 rounded-lg';
+      questionDiv.innerHTML = `
+        <div class="flex justify-between items-center mb-2">
+          <label class="font-semibold text-purple-700">Question ${index + 1}</label>
+          <button onclick="this.closest('.bg-pink-50').remove()" class="text-red-400 hover:text-red-600 text-xl">×</button>
+        </div>
+        <input type="text" class="quiz-question w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none mb-2" placeholder="Enter your question">
+        <input type="text" class="quiz-answer w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none" placeholder="Enter the answer">
+      `;
+      container.appendChild(questionDiv);
+    }
+
+    function startQuiz() {
+      const title = document.getElementById('quiz-title').value;
+      if (!title) {
+        showBuddyMessage('Add a title for your quiz! 📝');
+        return;
+      }
+      
+      const questionInputs = document.querySelectorAll('.quiz-question');
+      const answerInputs = document.querySelectorAll('.quiz-answer');
+      
+      quizQuestions = [];
+      for (let i = 0; i < questionInputs.length; i++) {
+        if (questionInputs[i].value && answerInputs[i].value) {
+          quizQuestions.push({
+            question: questionInputs[i].value,
+            answer: answerInputs[i].value
+          });
+        }
+      }
+      
+      if (quizQuestions.length === 0) {
+        showBuddyMessage('Add at least one question! 🎯');
+        return;
+      }
+      
+      document.getElementById('quiz-create').classList.add('hidden');
+      document.getElementById('quiz-take').classList.remove('hidden');
+      
+      const questionsHtml = quizQuestions.map((q, i) => `
+        <div class="bg-pink-50 p-4 rounded-lg mb-4">
+          <label class="block font-semibold text-purple-700 mb-2">${i + 1}. ${q.question}</label>
+          <input type="text" class="quiz-user-answer w-full px-4 py-2 rounded-lg border-2 border-pink-300 focus:border-yellow-400 focus:outline-none" placeholder="Your answer">
+        </div>
+      `).join('');
+      
+      document.getElementById('quiz-questions').innerHTML = questionsHtml;
+    }
+
+    function submitQuiz() {
+      const userAnswers = document.querySelectorAll('.quiz-user-answer');
+      let correct = 0;
+      
+      userAnswers.forEach((input, i) => {
+        const userAnswer = input.value.trim().toLowerCase();
+        const correctAnswer = quizQuestions[i].answer.trim().toLowerCase();
+        
+        if (userAnswer === correctAnswer) {
+          correct++;
+          input.parentElement.classList.add('bg-green-100');
+        } else {
+          input.parentElement.classList.add('bg-red-100');
+          input.parentElement.innerHTML += `<p class="text-sm text-gray-600 mt-2">Correct answer: ${quizQuestions[i].answer}</p>`;
+        }
+      });
+      
+      document.getElementById('quiz-take').classList.add('hidden');
+      document.getElementById('quiz-results').classList.remove('hidden');
+      document.getElementById('quiz-score').textContent = `${correct} / ${quizQuestions.length}`;
+      
+      if (correct === quizQuestions.length) {
+        showBuddyMessage('Perfect score! You\'re brilliant! 🌟💯');
+      } else if (correct >= quizQuestions.length / 2) {
+        showBuddyMessage('Great job! Keep studying! 📚✨');
+      } else {
+        showBuddyMessage('Keep practicing! You\'ve got this! 💪💖');
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-create').classList.remove('hidden');
+      document.getElementById('quiz-take').classList.add('hidden');
+      document.getElementById('quiz-results').classList.add('hidden');
+      document.getElementById('questions-container').innerHTML = '';
+      document.getElementById('quiz-title').value = '';
+      quizQuestions = [];
+      addQuestion();
+    }
+
+    // AI Study Buddy Brain
+    const aiKnowledge = {
+      greetings: ['hey', 'hi', 'hello', 'sup', 'what\'s up'],
+      motivation: ['motivate', 'encourage', 'inspire', 'help', 'tired', 'stressed', 'anxious'],
+      studyHelp: ['study', 'learn', 'understand', 'explain', 'teach', 'homework'],
+      math: ['math', 'algebra', 'calculus', 'geometry', 'equation', 'solve'],
+      science: ['science', 'biology', 'chemistry', 'physics', 'experiment'],
+      english: ['english', 'essay', 'write', 'grammar', 'reading'],
+      tips: ['tip', 'advice', 'suggestion', 'how to', 'best way']
+    };
+
+    const aiResponses = {
+      greetings: [
+        "Hey gorgeous! 👑 Ready to slay some homework?",
+        "Hi bestie! 💖 Let's make today amazing!",
+        "Yass queen! ✨ What are we conquering today?",
+        "Hey babe! Ready to be a study icon? 🌟"
+      ],
+      motivation: [
+        "You're literally so smart and capable! 💪 Take a deep breath, you GOT this! Your brain is powerful and you're going to ace whatever comes your way. Remember: progress over perfection, queen! 👑✨",
+        "Listen babe, everyone feels overwhelmed sometimes, but that doesn't define you! 💖 You're already amazing for showing up. Take a 5-min break, drink some water, and come back stronger. Your future self will thank you! 🌟",
+        "You know what? You're doing SO much better than you think! 🎀 Every single task you complete is a win. Break it down into tiny steps and celebrate each one. You're not just smart - you're unstoppable! 💅✨",
+        "Real talk: You're a literal ICON for even trying! 👸 Most people give up, but not you. Take a moment to be proud of yourself. Now let's show this homework who's boss! 💪💖"
+      ],
+      studyHelp: [
+        "Okay bestie, let's break it down! 📚✨ First, what exactly are you working on? I can help you create a study plan, explain concepts, or just be your accountability buddy! You're gonna understand this so well!",
+        "Love that you're asking for help! 💖 That's actually SO smart! Let's tackle this together. Try the Feynman technique: explain it like you're teaching a 5-year-old. If you can't, that's where you need to focus! I believe in you! 🌟",
+        "Study queen mode activated! 👑 Here's the tea: active recall is KEY! Instead of re-reading, test yourself. Make flashcards, do practice problems, or teach it out loud. Your brain will thank you! Want me to quiz you? 🎯",
+        "Okay so here's my girly study secret! 💅 Do 25-min focus sessions (Pomodoro queen!), make your notes aesthetic AF (color coding = life), and reward yourself after! You're about to understand this SO well! ✨"
+      ],
+      math: [
+        "Math queen!! 🔢✨ Okay so the secret to math is literally just practice problems! Start with easy ones to build confidence, then level up. And remember: it's okay to look at the solution and work backwards! You're gonna get this! 💪",
+        "Math can be SO frustrating but you're literally capable of understanding it! 💖 Try Khan Academy or watch YouTube tutorials - sometimes a different explanation clicks! And don't forget: make mistakes! They're how you learn! 👑",
+        "Bestie, math is just a puzzle! 🧩✨ Break it into tiny steps. Write out EVERY step even if it seems obvious. Check your work backwards. And USE that formula sheet! You're smarter than you know! 💅",
+        "Okay math tips from your study bestie: 1) Write down the formula first 2) Identify what you know vs. what you need 3) Show ALL work 4) Double check! You've got a math genius brain, I promise! 🌟📐"
+      ],
+      science: [
+        "Science queen! 🔬✨ Science is actually SO cool when you see how it connects to real life! Try relating concepts to things you love. Making it personal = making it stick! Your brain is absorbing this! 💖",
+        "Okay bestie, science tip: DIAGRAMS! 📊 Drawing it out helps SO much! Label everything, use colors, make it cute! Visual learning is powerful and you're gonna ace this! Plus your notes will be Instagram-worthy! 💅✨",
+        "Science is literally just asking 'why?' over and over! 🌟 Don't just memorize - understand the REASON. Watch YouTube science videos, they make it so fun! You're capable of getting this! 🧪💖",
+        "Fun fact: You're literally made of science! 🔬✨ Every breath, every thought - that's science! Understanding your own body/world makes studying easier. Connect it to your life and you'll remember it forever! 👑"
+      ],
+      english: [
+        "English queen! 📝✨ Writing is literally just organized thoughts! Start with a messy brain dump, THEN organize. Don't aim for perfection on draft 1 - just get ideas down! You're a better writer than you think! 💖",
+        "Essay tips from your bestie: 1) Strong thesis = roadmap 2) Each paragraph = ONE idea 3) Examples are everything 4) Read it out loud to check flow! You've got this! Your words matter! 👑📖",
+        "Reading comprehension hack: Summarize each paragraph in your own words as you go! 💅 Highlight key points, write margin notes, ask questions! Active reading = understanding! You're gonna crush this! ✨",
+        "Okay grammar tip: Read your work backwards! 🔄 You'll catch WAY more mistakes. Also, Grammarly is your BFF! And remember: clear > fancy! Your writing is already good, trust yourself! 💖📚"
+      ],
+      tips: [
+        "Study tips from your AI bestie! 💖✨ 1) 25-min focus sessions 2) Phone on silent (literally) 3) Reward yourself after! 4) Pretty notes = motivated queen 5) Practice > re-reading! You're gonna THRIVE! 👑",
+        "Okay here's the study glow-up plan! 🌟 Morning: Hardest task first! Afternoon: Active studying with breaks. Evening: Review & plan tomorrow. Stay hydrated, bestie! Your brain needs water! 💧✨",
+        "Productivity secrets! 💅 Remove distractions (yes, all of them!), work in 90-min cycles with breaks, use a planner, and SLEEP! Your brain consolidates memory while sleeping! Self-care = study care! 💖",
+        "Study environment is EVERYTHING! 🏠✨ Clean desk, good lighting, comfy chair, everything you need within reach. Make it cute with plants, fairy lights, or motivational quotes! You deserve a study haven! 👑💕"
+      ],
+      taskHelp: [
+        "Let's organize that homework, babe! 📋✨ Add all your tasks with due dates, then tackle the urgent ones first (those gold priorities!). You'll feel SO accomplished checking them off! 💪💖",
+        "Okay so here's how to prioritize like a boss! 👑 1) Due date matters 2) What's worth the most points? 3) What's hardest? (Do that fresh!) 4) Break big projects into smaller tasks! You've got this! ✨",
+        "Feeling overwhelmed by tasks? Let's use the 2-minute rule! 🕐 If it takes less than 2 minutes, do it NOW! Everything else, schedule it. Small wins build momentum! You're about to crush this! 💅💖"
+      ],
+      quiz: [
+        "Quiz time is actually the BEST way to learn! 🎯✨ Your brain remembers way better when tested! Make it fun - reward yourself after! You're literally training your brain to be amazing! 💖",
+        "Love that you're quizzing yourself! 👑 That's active recall - scientifically proven to work! Don't worry about wrong answers, they help you learn! Every quiz makes you smarter! 👑",
+        "Quiz tip: Do them without notes first, THEN check answers and learn from mistakes! 💡 Space them out over days for better retention! You're using learning science like a pro! ✨💪"
+      ],
+      timer: [
+        "Pomodoro queen! ⏰✨ 25-min focus = productivity magic! Your brain works better in short bursts! Take those breaks seriously though - they're not optional! You're studying so smart! 💖",
+        "Using the timer? Yass! 🔔 Pro tip: During breaks, move your body! Stretch, dance, walk! Gets blood to your brain! You're gonna be so focused! 👑💪",
+        "Timer hack: First pomodoro = planning, next ones = actual work! 📋 Starting is hardest but you're DOING it! Every 25 minutes is a win! Keep glowing! ✨💖"
+      ],
+      breaks: [
+        "Break time is SACRED! 🌸 You need it! Get a snack, stretch, hydrate, or just stare at the wall! Your brain is processing what you learned! You're doing this right! 💖✨",
+        "Breaks aren't lazy - they're SMART! 🧠 Your brain needs rest to form memories! Walk around, look at something far away (eye health!), breathe deeply! You deserve this! 👑",
+        "During breaks: NO PHONE SCROLLING! 📵 It doesn't rest your brain! Instead: snack, water, stretch, fresh air, pet your cat, dance! Real rest = better focus after! 💅✨"
+      ],
+      magazine: [
+        "OMG you found the Girl Tips magazine! 📖✨ It's full of homework hacks, break time ideas, school survival tips, and beauty advice! Check out all the sections - they're PACKED with good stuff! 👑💕",
+        "The magazine section is literally my favorite! 💖 So much good advice in there! Whether you need study help, self-care tips, or just girl talk - it's all there! Bookmark your faves! ✨📚",
+        "Love that you're reading the tips! 🌟 That's self-improvement queen behavior! Apply what resonates with you and skip what doesn't - it's YOUR journey! Let me know which tips you try! 💪💕"
+      ],
+      default: [
+        "Hmm, I'm not totally sure about that one, but I'm here for you bestie! 💖 Try asking me about study tips, motivation, homework help, or check out the Girl Tips magazine! I'm your personal hype girl! 👑✨",
+        "You know what? Let me be real with you - I might not know everything, but I know YOU can figure this out! 💪 Want some study strategies or motivation instead? Or check out the magazine section! I'm all ears! 💖",
+        "Ooh that's a good question! 🤔 While I think about it, remember: you're literally so smart! Want to talk about your homework, study plans, check the magazine, or just need encouragement? I'm here! ✨👑"
+      ]
+    };
+
+    // Advanced AI response system
+    function getAIResponse(userMessage) {
+      const msg = userMessage.toLowerCase();
+      
+      // Magazine context
+      if (msg.includes('magazine') || msg.includes('tips') || msg.includes('article')) {
+        return aiResponses.magazine[Math.floor(Math.random() * aiResponses.magazine.length)];
+      }
+      
+      // Context-aware responses based on user's tasks
+      if (msg.includes('task') || msg.includes('homework') || msg.includes('assignment')) {
+        if (tasks.length === 0) {
+          return aiResponses.taskHelp[0];
+        }
+        const incompleteTasks = tasks.filter(t => !t.completed).length;
+        if (incompleteTasks === 0) {
+          return `OMG you completed EVERYTHING! 🎉✨ You're literally unstoppable! Take a well-deserved break, queen! Maybe treat yourself? 💖👑`;
+        }
+        const urgent = tasks.filter(t => !t.completed && t.priority === 'gold').length;
+        if (urgent > 0) {
+          return `Okay so you have ${urgent} urgent task${urgent > 1 ? 's' : ''} (gold priority!) 🌟 Let's tackle those first! You've got the skills to crush this! Which one do you want to start with? 💪✨`;
+        }
+        return aiResponses.taskHelp[Math.floor(Math.random() * aiResponses.taskHelp.length)];
+      }
+      
+      // Check timer context
+      if (msg.includes('timer') || msg.includes('pomodoro') || msg.includes('focus')) {
+        return aiResponses.timer[Math.floor(Math.random() * aiResponses.timer.length)];
+      }
+      
+      // Check break context
+      if (msg.includes('break') || msg.includes('rest') || msg.includes('tired')) {
+        return aiResponses.breaks[Math.floor(Math.random() * aiResponses.breaks.length)];
+      }
+      
+      // Check quiz context
+      if (msg.includes('quiz') || msg.includes('test')) {
+        return aiResponses.quiz[Math.floor(Math.random() * aiResponses.quiz.length)];
+      }
+      
+      // Check subject-specific help
+      if (aiKnowledge.math.some(word => msg.includes(word))) {
+        return aiResponses.math[Math.floor(Math.random() * aiResponses.math.length)];
+      }
+      
+      if (aiKnowledge.science.some(word => msg.includes(word))) {
+        return aiResponses.science[Math.floor(Math.random() * aiResponses.science.length)];
+      }
+      
+      if (aiKnowledge.english.some(word => msg.includes(word))) {
+        return aiResponses.english[Math.floor(Math.random() * aiResponses.english.length)];
+      }
+      
+      // Check for greetings
+      if (aiKnowledge.greetings.some(word => msg.includes(word))) {
+        return aiResponses.greetings[Math.floor(Math.random() * aiResponses.greetings.length)];
+      }
+      
+      // Check for motivation requests
+      if (aiKnowledge.motivation.some(word => msg.includes(word))) {
+        return aiResponses.motivation[Math.floor(Math.random() * aiResponses.motivation.length)];
+      }
+      
+      // Check for study help
+      if (aiKnowledge.studyHelp.some(word => msg.includes(word))) {
+        return aiResponses.studyHelp[Math.floor(Math.random() * aiResponses.studyHelp.length)];
+      }
+      
+      // Check for study tips
+      if (aiKnowledge.tips.some(word => msg.includes(word))) {
+        return aiResponses.tips[Math.floor(Math.random() * aiResponses.tips.length)];
+      }
+      
+      // Default response
+      return aiResponses.default[Math.floor(Math.random() * aiResponses.default.length)];
+    }
+
+    // Study Buddy Functions
+    function toggleStudyBuddy() {
+      const buddy = document.getElementById('study-buddy');
+      buddy.classList.toggle('hidden');
+      
+      // Smart greeting based on time and context
+      if (!buddy.classList.contains('hidden')) {
+        const hour = new Date().getHours();
+        let greeting = '';
+        
+        if (hour < 12) {
+          greeting = 'Good morning gorgeous! ☀️ Ready to start your day amazing?';
+        } else if (hour < 17) {
+          greeting = 'Hey bestie! 💖 Afternoon study sesh? Let\'s do this!';
+        } else {
+          greeting = 'Evening study queen! 🌙 You\'re so dedicated! Let\'s make it count!';
+        }
+        
+        if (tasks.length > 0) {
+          const incomplete = tasks.filter(t => !t.completed).length;
+          if (incomplete > 0) {
+            greeting += ` You have ${incomplete} task${incomplete > 1 ? 's' : ''} to conquer! 💪✨`;
+          } else {
+            greeting += ' And wow, all tasks done! You\'re incredible! 🎉';
+          }
+        }
+        
+        document.getElementById('buddy-message').textContent = greeting;
+      }
+    }
+
+    function sendAIMessage() {
+      const input = document.getElementById('ai-chat-input');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      // Add user message to chat
+      const chatHistory = document.getElementById('ai-chat-history');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'bg-purple-100 rounded-lg p-2 text-sm text-right';
+      userBubble.textContent = message;
+      chatHistory.appendChild(userBubble);
+      
+      input.value = '';
+      
+      // Show typing indicator
+      const typingIndicator = document.createElement('div');
+      typingIndicator.className = 'bg-pink-100 rounded-lg p-2 text-sm';
+      typingIndicator.innerHTML = '<span class="sparkle">💭 thinking...</span>';
+      chatHistory.appendChild(typingIndicator);
+      
+      // Scroll to bottom
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+      
+      // Get AI response after delay
+      setTimeout(() => {
+        typingIndicator.remove();
+        
+        const aiResponse = getAIResponse(message);
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'bg-pink-100 rounded-lg p-2 text-sm';
+        aiBubble.textContent = aiResponse;
+        chatHistory.appendChild(aiBubble);
+        
+        // Update main message
+        document.getElementById('buddy-message').textContent = aiResponse;
+        
+        // Scroll to bottom
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+        
+        // Limit chat history to last 10 messages
+        while (chatHistory.children.length > 10) {
+          chatHistory.removeChild(chatHistory.firstChild);
+        }
+      }, 800 + Math.random() * 400); // Random delay for more natural feel
+    }
+
+    function showBuddyMessage(message) {
+      const buddy = document.getElementById('study-buddy');
+      document.getElementById('buddy-message').textContent = message;
+      buddy.classList.remove('hidden');
+      
+      setTimeout(() => {
+        buddy.classList.add('hidden');
+      }, 5000);
+    }
+
+    function showCelebration() {
+      const messages = [
+        'Yay! Task completed! You\'re crushing it! 🎉✨',
+        'OMG YES! Another one done! You\'re unstoppable! 💪👑',
+        'Slay queen! That\'s how it\'s done! ✨💖',
+        'Look at you go! Absolutely killing it! 🌟💅'
+      ];
+      showBuddyMessage(messages[Math.floor(Math.random() * messages.length)]);
+    }
+    
+    // Auto-encouragement system
+    function startAutoEncouragement() {
+      setInterval(() => {
+        if (document.getElementById('study-buddy').classList.contains('hidden')) {
+          const hour = new Date().getHours();
+          if (hour >= 8 && hour <= 22 && Math.random() < 0.3) {
+            const encouragements = [
+              'Just checking in! You\'re doing amazing! 💖',
+              'Remember to take breaks, queen! 🌸',
+              'Your future self is thanking you right now! ✨',
+              'Keep going! You\'re closer than you think! 💪',
+              'Hydration check! Drink some water bestie! 💧',
+              'You\'re literally so smart! Don\'t forget that! 👑',
+              'One task at a time, you\'ve got this! 🌟'
+            ];
+            showBuddyMessage(encouragements[Math.floor(Math.random() * encouragements.length)]);
+          }
+        }
+      }, 600000); // Every 10 minutes
+    }
+
+    // Initialize app
+    init();
+    startAutoEncouragement();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b7beba713fe1d87',t:'MTc2NzM3NDM1OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
